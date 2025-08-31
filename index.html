@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Earnify - Complete Earning App</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .app-container {
+      max-width: 420px;
+      margin: 0 auto;
+      background: #f8fafc;
+      min-height: 100vh;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(180deg); }
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 5px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header p {
+      opacity: 0.9;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Navigation */
+    .nav-tabs {
+      display: flex;
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      flex: 1;
+      padding: 15px 10px;
+      text-align: center;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 12px;
+      color: #64748b;
+      min-width: 80px;
+    }
+
+    .nav-tab.active {
+      color: #4f46e5;
+      border-bottom: 2px solid #4f46e5;
+      background: #f8fafc;
+    }
+
+    .nav-tab i {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    /* Content Sections */
+    .content {
+      padding: 20px;
+      min-height: calc(100vh - 200px);
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    /* Wallet Card */
+    .wallet-card {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .wallet-amount {
+      font-size: 36px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .wallet-subtitle {
+      opacity: 0.9;
+      margin-bottom: 15px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: white;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #4f46e5;
+      color: #4f46e5;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Task Cards */
+    .task-card {
+      border-left: 4px solid #10b981;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .task-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(45deg, #10b981, #059669);
+      transform: rotate(45deg) translate(30px, -30px);
+      opacity: 0.1;
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .task-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1f2937;
+      flex: 1;
+    }
+
+    .task-reward {
+      background: #10b981;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 15px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .task-description {
+      color: #6b7280;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .task-progress {
+      background: #f3f4f6;
+      height: 6px;
+      border-radius: 3px;
+      margin-bottom: 15px;
+      overflow: hidden;
+    }
+
+    .task-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #059669);
+      transition: width 0.3s;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #4f46e5;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    /* Achievement Badge */
+    .achievement {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      background: white;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .achievement-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 15px;
+      font-size: 20px;
+    }
+
+    .achievement.unlocked .achievement-icon {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: white;
+    }
+
+    .achievement.locked .achievement-icon {
+      background: #f3f4f6;
+      color: #9ca3af;
+    }
+
+    .achievement-info h4 {
+      margin-bottom: 5px;
+      color: #1f2937;
+    }
+
+    .achievement-info p {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    /* Referral Code */
+    .referral-code {
+      background: #f8fafc;
+      border: 2px dashed #d1d5db;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      margin: 15px 0;
+    }
+
+    .referral-code-text {
+      font-size: 18px;
+      font-weight: bold;
+      color: #4f46e5;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+
+    /* Transaction History */
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .transaction:last-child {
+      border-bottom: none;
+    }
+
+    .transaction-info {
+      flex: 1;
+    }
+
+    .transaction-title {
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 5px;
+    }
+
+    .transaction-date {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    .transaction-amount {
+      font-weight: bold;
+    }
+
+    .transaction-amount.positive {
+      color: #10b981;
+    }
+
+    .transaction-amount.negative {
+      color: #ef4444;
+    }
+
+    /* Spin Wheel */
+    .spin-wheel {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      margin: 20px auto;
+      position: relative;
+      background: conic-gradient(
+        #ff6b6b 0deg 60deg,
+        #4ecdc4 60deg 120deg,
+        #45b7d1 120deg 180deg,
+        #f9ca24 180deg 240deg,
+        #6c5ce7 240deg 300deg,
+        #a29bfe 300deg 360deg
+      );
+      cursor: pointer;
+      transition: transform 3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .spin-wheel::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 20px solid #333;
+      z-index: 2;
+    }
+
+    .wheel-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 40px;
+      height: 40px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #333;
+      z-index: 1;
+    }
+
+    /* Loading Spinner */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #4f46e5;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      animation: fadeIn 0.3s;
+    }
+
+    .modal-content {
+      background-color: white;
+      margin: 15% auto;
+      padding: 20px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+      animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-50px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .close {
+      position: absolute;
+      right: 15px;
+      top: 15px;
+      font-size: 24px;
+      cursor: pointer;
+      color: #6b7280;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .nav-tab {
+        font-size: 10px;
+        padding: 12px 8px;
+      }
+      
+      .content {
+        padding: 15px;
+      }
+    }
+
+    /* Animations */
+    .bounce {
+      animation: bounce 0.5s;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(-10px);
+      }
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .pulse {
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(79, 70, 229, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(79, 70, 229, 0);
+      }
+    }
+
+    /* Notification Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #10b981;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      z-index: 1001;
+      transform: translateX(400px);
+      transition: transform 0.3s;
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast.error {
+      background: #ef4444;
+    }
+
+    .toast.warning {
+      background: #f59e0b;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <div class="header">
+      <h1><i class="fas fa-coins"></i> Earnify Pro</h1>
+      <p>Complete tasks & earn real money daily</p>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('home')">
+        <i class="fas fa-home"></i>
+        Home
+      </button>
+      <button class="nav-tab" onclick="switchTab('tasks')">
+        <i class="fas fa-tasks"></i>
+        Tasks
+      </button>
+      <button class="nav-tab" onclick="switchTab('wallet')">
+        <i class="fas fa-wallet"></i>
+        Wallet
+      </button>
+      <button class="nav-tab" onclick="switchTab('referral')">
+        <i class="fas fa-share-alt"></i>
+        Refer
+      </button>
+      <button class="nav-tab" onclick="switchTab('profile')">
+        <i class="fas fa-user"></i>
+        Profile
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Home Section -->
+      <div id="home" class="section active">
+        <!-- Wallet Overview -->
+        <div class="card wallet-card">
+          <h3><i class="fas fa-wallet"></i> Your Balance</h3>
+          <div class="wallet-amount">₹<span id="totalBalance">0</span></div>
+          <div class="wallet-subtitle">Available for withdrawal</div>
+          <button class="btn btn-primary btn-full" onclick="switchTab('wallet')">
+            <i class="fas fa-credit-card"></i> Manage Wallet
+          </button>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="tasksCompleted">0</div>
+            <div class="stat-label">Tasks Done</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="totalEarned">₹0</div>
+            <div class="stat-label">Total Earned</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="referralCount">0</div>
+            <div class="stat-label">Referrals</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="currentStreak">0</div>
+            <div class="stat-label">Day Streak</div>
+          </div>
+        </div>
+
+        <!-- Daily Bonus -->
+        <div class="card">
+          <h3><i class="fas fa-gift"></i> Daily Bonus</h3>
+          <p>Claim your daily bonus to maintain your streak!</p>
+          <div class="task-progress">
+            <div class="task-progress-bar" style="width: 100%" id="dailyBonusProgress"></div>
+          </div>
+          <button class="btn btn-warning btn-full" id="dailyBonusBtn" onclick="claimDailyBonus()">
+            <i class="fas fa-gift"></i> Claim ₹5 Bonus
+          </button>
+        </div>
+
+        <!-- Spin Wheel -->
+        <div class="card" style="text-align: center;">
+          <h3><i class="fas fa-sync-alt"></i> Lucky Spin</h3>
+          <p>Spin once every hour for bonus rewards!</p>
+          <div class="spin-wheel" id="spinWheel" onclick="spinWheel()">
+            <div class="wheel-center">SPIN</div>
+          </div>
+          <p class="wallet-subtitle" id="spinTimer">Available now!</p>
+        </div>
+
+        <!-- Quick Tasks -->
+        <div class="card">
+          <h3><i class="fas fa-bolt"></i> Quick Tasks</h3>
+          <div class="task-card" style="margin-bottom: 10px;">
+            <div class="task-header">
+              <div class="task-title">📱 App Review</div>
+              <div class="task-reward">₹10</div>
+            </div>
+            <div class="task-description">Rate our app 5 stars</div>
+            <button class="btn btn-success" onclick="completeTask('app_review', 10)">Complete</button>
+          </div>
+          
+          <div class="task-card">
+            <div class="task-header">
+              <div class="task-title">📢 Share Story</div>
+              <div class="task-reward">₹8</div>
+            </div>
+            <div class="task-description">Share on Instagram story</div>
+            <button class="btn btn-success" onclick="completeTask('share_story', 8)">Complete</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasks Section -->
+      <div id="tasks" class="section">
+        <div class="card">
+          <h3><i class="fas fa-tasks"></i> Available Tasks</h3>
+          <p>Complete these tasks to earn money</p>
+        </div>
+
+        <!-- Social Media Tasks -->
+        <div class="card">
+          <h4><i class="fab fa-instagram"></i> Social Media Tasks</h4>
+          
+          <div class="task-card">
+            <div class="task-header">
+              <div class="task-title">📷 Instagram Like</div>
+              <div class="task-reward">₹2</div>
+            </div>
+            <div class="task-description">Like 5 posts on Instagram</div>
+            <div class="task-progress">
+              <div class="task-progress-bar" style="width: 0%" id="instagram_like_progress"></div>
+            </div>
+            <button class="btn btn-success" onclick="completeTask('instagram_like', 2)">
+              <i class="fab fa-instagram"></i> Complete
+            </button>
+          </div>
+
+          <div class="task-card">
+            <div class="task-header">
+              <div class="task-title">🔔 YouTube Subscribe</div>
+              <div class="task-reward">₹5</div>
+            </div>
+            <div class="task-description">Subscribe to our YouTube channel</div>
+            <div class="task-progress">
+              <div class="task-progress-bar" style="width: 0%" id="youtube_subscribe_progress"></div>
+            </div>
+            <button class="btn btn-success" onclick="completeTask('youtube_subscribe', 5)">
+              <i class="fab fa-youtube"></i> Subscribe
+            </button>
+          </div>
+
+          <div class="task-card">
+            <div class="task-header">
+              <div class="task-title">👥 Facebook Follow</div>
+              <div class="task-reward">₹3</div>
+            </div>
+            <div class="task-description">Follow our Facebook page</div>
+            <div class="task-progress">
+              <div class="task-progress-bar" style="width: 0%" id="facebook_follow_progress"></div>
+            </div>
+            <button class="btn btn-success" onclick="completeTask('facebook_follow', 3)">
+              <i class="fab fa-facebook"></i> Follow
+            </button>
+          </div>
+        </div>
+
+        <!-- Video Tasks -->
+        <div class="card">
+          <h4><i class="fas fa-video"></i> Video Tasks</h4>
+          
+          <div class="task-card">
+            <div class="task-header">
+              <div class="task-title">📺 Watch Ad</div>
+              <div class="task-reward">₹1</div>
+            </div>
+            <div class="task-description">Watch 30 second advertisement</div>
+            <div class="task-progress">
+              <div class="task-progress-bar" style="width: 0%" id="watch_ad_progress"></div>
+            </div>
+            <button class="btn btn-success" onclick="watchAd()">
+              <i class="fas fa-play"></i> Watch
+            </button>
+          </div>
+
+          <div class="task-card">
+            <div class="task-header">
+              <div class="task-title">🎬 Video Review</div>
+              <div class="task-reward">₹7</div>
+            </div>
+            <div class="task-description">Watch and review a 5-minute video</div>
+            <div class="task-progress">
+              <div class="task-progress-bar" style="width: 0%" id="video_review_progress"></div>
+            </div>
+            <button class="btn btn-success" onclick="completeTask('video_review', 7)">
+              <i class="fas fa-star"></i> Review
+            </button>
+          </div>
+        </div>
+
+        <!-- Survey Tasks -->
+        <div class="card">
+          <h4><i class="fas fa-poll"></i> Survey Tasks</h4>
+          
+          <div class="task-card">
+            <div class="task-header">
+              <div class="task-title">📋 Quick Survey</div>
+              <div class="task-reward">₹15</div>
+            </div>
+            <div class="task-description">Complete 5-minute survey</div>
+            <div class="task-progress">
+              <div class="task-progress-bar" style="width: 0%" id="quick_survey_progress"></div>
+            </div>
+            <button class="btn btn-success" onclick="completeTask('quick_survey', 15)">
+              <i class="fas fa-clipboard-check"></i> Start Survey
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wallet Section -->
+      <div id="wallet" class="section">
+        <!-- Balance Card -->
+        <div class="card wallet-card">
+          <h3><i class="fas fa-wallet"></i> Wallet Balance</h3>
+          <div class="wallet-amount">₹<span id="walletBalance">0</span></div>
+          <div class="wallet-subtitle">Minimum withdrawal: ₹20</div>
+        </div>
+
+        <!-- Withdrawal Form -->
+        <div class="card">
+          <h3><i class="fas fa-money-check-alt"></i> Request Withdrawal</h3>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="withdrawName" placeholder="Enter your full name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">UPI ID / Phone Number</label>
+            <input type="text" class="form-input" id="withdrawUPI" placeholder="yourname@paytm or 9876543210">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Withdrawal Amount</label>
+            <input type="number" class="form-input" id="withdrawAmount" placeholder="Minimum ₹20" min="20">
+          </div>
+          <button class="btn btn-primary btn-full" onclick="requestWithdrawal()">
+            <i class="fas fa-paper-plane"></i> Submit Request
+          </button>
+        </div>
+
+        <!-- Transaction History -->
+        <div class="card">
+          <h3><i class="fas fa-history"></i> Transaction History</h3>
+          <div id="transactionHistory">
+            <p style="text-align: center; color: #6b7280; padding: 20px;">No transactions yet</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Referral Section -->
+      <div id="referral" class="section">
+        <!-- Referral Stats -->
+        <div class="card">
+          <h3><i class="fas fa-users"></i> Referral Program</h3>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="totalReferrals">0</div>
+              <div class="stat-label">Total Referrals</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value">₹<span id="referralEarnings">0</span></div>
+              <div class="stat-label">Referral Earnings</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Referral Code -->
+        <div class="card">
+          <h3><i class="fas fa-code"></i> Your Referral Code</h3>
+          <div class="referral-code">
+            <div class="referral-code-text" id="referralCode">EARN2025</div>
+            <button class="btn btn-outline" onclick="copyReferralCode()">
+              <i class="fas fa-copy"></i> Copy Code
+            </button>
+          </div>
+          <p style="text-align: center; color: #6b7280; margin-top: 15px;">
+            Share this code and earn ₹25 for each successful referral!
+          </p>
+        </div>
+
+        <!-- Share Options -->
+        <div class="card">
+          <h3><i class="fas fa-share-alt"></i> Share & Earn</h3>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+            <button class="btn btn-success" onclick="shareVia('whatsapp')">
+              <i class="fab fa-whatsapp"></i> WhatsApp
+            </button>
+            <button class="btn btn-primary" onclick="shareVia('telegram')">
+              <i class="fab fa-telegram"></i> Telegram
+            </button>
+            <button class="btn btn-warning" onclick="shareVia('instagram')">
+              <i class="fab fa-instagram"></i> Instagram
+            </button>
+            <button class="btn btn-danger" onclick="shareVia('copy')">
+              <i class="fas fa-link"></i> Copy Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Enter Referral Code -->
+        <div class="card">
+          <h3><i class="fas fa-gift"></i> Have a Referral Code?</h3>
+          <div class="form-group">
+            <input type="text" class="form-input" id="enterReferralCode" placeholder="Enter referral code" style="text-transform: uppercase;">
+          </div>
+          <button class="btn btn-primary btn-full" onclick="applyReferralCode()">
+            <i class="fas fa-check"></i> Apply Code
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Section -->
+      <div id="profile" class="section">
+        <!-- User Profile -->
+        <div class="card">
+          <h3><i class="fas fa-user-circle"></i> Profile Information</h3>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-input" id="userName" placeholder="Enter your name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" id="userEmail" placeholder="Enter your email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" class="form-input" id="userPhone" placeholder="Enter your phone">
+          </div>
+          <button class="btn btn-primary btn-full" onclick="updateProfile()">
+            <i class="fas fa-save"></i> Save Profile
+          </button>
+        </div>
+
+        <!-- Achievements -->
+        <div class="card">
+          <h3><i class="fas fa-trophy"></i> Achievements</h3>
+          <div id="achievementsList">
+            <div class="achievement locked" id="achievement_first_task">
+              <div class="achievement-icon">
+                <i class="fas fa-star"></i>
+              </div>
+              <div class="achievement-info">
+                <h4>First Task</h4>
+                <p>Complete your first task</p>
+              </div>
+            </div>
+            
+            <div class="achievement locked" id="achievement_big_earner">
+              <div class="achievement-icon">
+                <i class="fas fa-coins"></i>
+              </div>
+              <div class="achievement-info">
+                <h4>Big Earner</h4>
+                <p>Earn ₹100 in total</p>
+              </div>
+            </div>
+            
+            <div class="achievement locked" id="achievement_social_butterfly">
+              <div class="achievement-icon">
+                <i class="fas fa-share"></i>
+              </div>
+              <div class="achievement-info">
+                <h4>Social Butterfly</h4>
+                <p>Complete 10 social media tasks</p>
+              </div>
+            </div>
+            
+            <div class="achievement locked" id="achievement_streak_master">
+              <div class="achievement-icon">
+                <i class="fas fa-fire"></i>
+              </div>
+              <div class="achievement-info">
+                <h4>Streak Master</h4>
+                <p>Maintain 7-day login streak</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Settings -->
+        <div class="card">
+          <h3><i class="fas fa-cog"></i> Settings</h3>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <span>Push Notifications</span>
+            <label class="switch">
+              <input type="checkbox" id="notificationsToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <span>Email Updates</span>
+            <label class="switch">
+              <input type="checkbox" id="emailToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <button class="btn btn-danger btn-full" onclick="resetApp()">
+            <i class="fas fa-trash"></i> Reset All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for Ad Watching -->
+  <div id="adModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('adModal')">&times;</span>
+      <h3 style="text-align: center;"><i class="fas fa-video"></i> Watching Ad...</h3>
+      <div style="text-align: center; padding: 20px;">
+        <div class="loading" style="margin-bottom: 20px;"></div>
+        <p>Please wait while the ad loads...</p>
+        <div style="background: #f3f4f6; padding: 20px; border-radius: 10px; margin: 20px 0;">
+          <h4>Sample Advertisement</h4>
+          <p>This is a sample ad. In a real app, this would be a video advertisement from an ad network.</p>
+        </div>
+        <p id="adTimer">Time remaining: 30s</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // App State
+    let appData = {
+      balance: parseInt(localStorage.getItem('balance')) || 0,
+      totalEarned: parseInt(localStorage.getItem('totalEarned')) || 0,
+      tasksCompleted: parseInt(localStorage.getItem('tasksCompleted')) || 0,
+      referralCount: parseInt(localStorage.getItem('referralCount')) || 0,
+      currentStreak: parseInt(localStorage.getItem('currentStreak')) || 0,
+      lastLoginDate: localStorage.getItem('lastLoginDate') || '',
+      transactions: JSON.parse(localStorage.getItem('transactions')) || [],
+      completedTasks: JSON.parse(localStorage.getItem('completedTasks')) || [],
+      achievements: JSON.parse(localStorage.getItem('achievements')) || [],
+      profile: JSON.parse(localStorage.getItem('profile')) || {},
+      referralCode: localStorage.getItem('referralCode') || generateReferralCode(),
+      lastSpinTime: parseInt(localStorage.getItem('lastSpinTime')) || 0,
+      lastDailyBonus: localStorage.getItem('lastDailyBonus') || ''
+    };
+
+    // Initialize App
+    document.addEventListener('DOMContentLoaded', function() {
+      updateUI();
+      checkDailyLogin();
+      updateSpinTimer();
+      loadProfile();
+      setInterval(updateSpinTimer, 60000); // Update spin timer every minute
+    });
+
+    // Save data to localStorage
+    function saveData() {
+      localStorage.setItem('balance', appData.balance);
+      localStorage.setItem('totalEarned', appData.totalEarned);
+      localStorage.setItem('tasksCompleted', appData.tasksCompleted);
+      localStorage.setItem('referralCount', appData.referralCount);
+      localStorage.setItem('currentStreak', appData.currentStreak);
+      localStorage.setItem('lastLoginDate', appData.lastLoginDate);
+      localStorage.setItem('transactions', JSON.stringify(appData.transactions));
+      localStorage.setItem('completedTasks', JSON.stringify(appData.completedTasks));
+      localStorage.setItem('achievements', JSON.stringify(appData.achievements));
+      localStorage.setItem('profile', JSON.stringify(appData.profile));
+      localStorage.setItem('referralCode', appData.referralCode);
+      localStorage.setItem('lastSpinTime', appData.lastSpinTime);
+      localStorage.setItem('lastDailyBonus', appData.lastDailyBonus);
+    }
+
+    // Update UI elements
+    function updateUI() {
+      document.getElementById('totalBalance').textContent = appData.balance;
+      document.getElementById('walletBalance').textContent = appData.balance;
+      document.getElementById('tasksCompleted').textContent = appData.tasksCompleted;
+      document.getElementById('totalEarned').textContent = appData.totalEarned;
+      document.getElementById('referralCount').textContent = appData.referralCount;
+      document.getElementById('totalReferrals').textContent = appData.referralCount;
+      document.getElementById('currentStreak').textContent = appData.currentStreak;
+      document.getElementById('referralCode').textContent = appData.referralCode;
+      document.getElementById('referralEarnings').textContent = appData.referralCount * 25;
+      
+      updateTransactionHistory();
+      updateTaskProgress();
+      checkAchievements();
+      updateDailyBonusButton();
+    }
+
+    // Tab switching
+    function switchTab(tabName) {
+      // Remove active class from all tabs and sections
+      document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+      
+      // Add active class to selected tab and section
+      event.target.classList.add('active');
+      document.getElementById(tabName).classList.add('active');
+    }
+
+    // Complete Task
+    function completeTask(taskId, amount) {
+      // Check if task already completed today
+      const today = new Date().toDateString();
+      const taskKey = `${taskId}_${today}`;
+      
+      if (appData.completedTasks.includes(taskKey)) {
+        showToast('Task already completed today!', 'warning');
+        return;
+      }
+
+      // Add earnings
+      appData.balance += amount;
+      appData.totalEarned += amount;
+      appData.tasksCompleted++;
+      
+      // Mark task as completed
+      appData.completedTasks.push(taskKey);
+      
+      // Add transaction
+      addTransaction(`Task: ${taskId.replace('_', ' ')}`, amount, 'earned');
+      
+      // Update progress
+      updateTaskProgress(taskId, 100);
+      
+      // Save and update UI
+      saveData();
+      updateUI();
+      
+      // Show success message
+      showToast(`🎉 ₹${amount} earned! New balance: ₹${appData.balance}`, 'success');
+      
+      // Add bounce animation
+      event.target.classList.add('bounce');
+      setTimeout(() => event.target.classList.remove('bounce'), 500);
+    }
+
+    // Watch Ad Function
+    function watchAd() {
+      document.getElementById('adModal').style.display = 'block';
+      let timeLeft = 30;
+      
+      const timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('adTimer').textContent = `Time remaining: ${timeLeft}s`;
+        
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          closeModal('adModal');
+          completeTask('watch_ad', 1);
+        }
+      }, 1000);
+    }
+
+    // Close Modal
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Request Withdrawal
+    function requestWithdrawal() {
+      const name = document.getElementById('withdrawName').value.trim();
+      const upi = document.getElementById('withdrawUPI').value.trim();
+      const amount = parseInt(document.getElementById('withdrawAmount').value);
+
+      if (!name || !upi || !amount) {
+        showToast('Please fill all fields!', 'error');
+        return;
+      }
+
+      if (amount < 20) {
+        showToast('Minimum withdrawal amount is ₹20', 'error');
+        return;
+      }
+
+      if (amount > appData.balance) {
+        showToast('Insufficient balance!', 'error');
+        return;
+      }
+
+      // Process withdrawal
+      appData.balance -= amount;
+      addTransaction(`Withdrawal to ${upi}`, -amount, 'withdrawn');
+      
+      // Clear form
+      document.getElementById('withdrawName').value = '';
+      document.getElementById('withdrawUPI').value = '';
+      document.getElementById('withdrawAmount').value = '';
+      
+      saveData();
+      updateUI();
+      
+      showToast(`✅ Withdrawal request of ₹${amount} submitted successfully!`, 'success');
+    }
+
+    // Add Transaction
+    function addTransaction(description, amount, type) {
+      const transaction = {
+        id: Date.now(),
+        description,
+        amount,
+        type,
+        date: new Date().toLocaleDateString('en-IN'),
+        time: new Date().toLocaleTimeString('en-IN')
+      };
+      
+      appData.transactions.unshift(transaction);
+      
+      // Keep only last 50 transactions
+      if (appData.transactions.length > 50) {
+        appData.transactions = appData.transactions.slice(0, 50);
+      }
+    }
+
+    // Update Transaction History
+    function updateTransactionHistory() {
+      const historyElement = document.getElementById('transactionHistory');
+      
+      if (appData.transactions.length === 0) {
+        historyElement.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 20px;">No transactions yet</p>';
+        return;
+      }
+
+      historyElement.innerHTML = appData.transactions.map(transaction => `
+        <div class="transaction">
+          <div class="transaction-info">
+            <div class="transaction-title">${transaction.description}</div>
+            <div class="transaction-date">${transaction.date} at ${transaction.time}</div>
+          </div>
+          <div class="transaction-amount ${transaction.amount > 0 ? 'positive' : 'negative'}">
+            ${transaction.amount > 0 ? '+' : ''}₹${Math.abs(transaction.amount)}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Update Task Progress
+    function updateTaskProgress(taskId = null, progress = 0) {
+      if (taskId) {
+        const progressBar = document.getElementById(`${taskId}_progress`);
+        if (progressBar) {
+          progressBar.style.width = `${progress}%`;
+        }
+      }
+      
+      // Update all task progress based on completion
+      const today = new Date().toDateString();
+      const taskIds = ['instagram_like', 'youtube_subscribe', 'facebook_follow', 'watch_ad', 'video_review', 'quick_survey'];
+      
+      taskIds.forEach(id => {
+        const taskKey = `${id}_${today}`;
+        const progressBar = document.getElementById(`${id}_progress`);
+        if (progressBar) {
+          progressBar.style.width = appData.completedTasks.includes(taskKey) ? '100%' : '0%';
+        }
+      });
+    }
+
+    // Daily Login Check
+    function checkDailyLogin() {
+      const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      
+      if (appData.lastLoginDate === yesterday) {
+        appData.currentStreak++;
+      } else if (appData.lastLoginDate !== today) {
+        appData.currentStreak = 1;
+      }
+      
+      appData.lastLoginDate = today;
+      saveData();
+    }
+
+    // Daily Bonus
+    function claimDailyBonus() {
+      const today = new Date().toDateString();
+      
+      if (appData.lastDailyBonus === today) {
+        showToast('Daily bonus already claimed today!', 'warning');
+        return;
+      }
+      
+      const bonusAmount = 5 + (appData.currentStreak * 2); // Bonus increases with streak
+      appData.balance += bonusAmount;
+      appData.totalEarned += bonusAmount;
+      appData.lastDailyBonus = today;
+      
+      addTransaction('Daily Bonus', bonusAmount, 'earned');
+      
+      saveData();
+      updateUI();
+      
+      showToast(`🎁 Daily bonus claimed! +₹${bonusAmount}`, 'success');
+    }
+
+    // Update Daily Bonus Button
+    function updateDailyBonusButton() {
+      const today = new Date().toDateString();
+      const button = document.getElementById('dailyBonusBtn');
+      
+      if (appData.lastDailyBonus === today) {
+        button.innerHTML = '<i class="fas fa-check"></i> Claimed Today';
+        button.disabled = true;
+        button.style.opacity = '0.6';
+      } else {
+        const bonusAmount = 5 + (appData.currentStreak * 2);
+        button.innerHTML = `<i class="fas fa-gift"></i> Claim ₹${bonusAmount} Bonus`;
+        button.disabled = false;
+        button.style.opacity = '1';
+      }
+    }
+
+    // Spin Wheel
+    function spinWheel() {
+      const now = Date.now();
+      const hourInMs = 60 * 60 * 1000;
+      
+      if (now - appData.lastSpinTime < hourInMs) {
+        const timeLeft = Math.ceil((hourInMs - (now - appData.lastSpinTime)) / (60 * 1000));
+        showToast(`Wait ${timeLeft} minutes before next spin!`, 'warning');
+        return;
+      }
+      
+      const wheel = document.getElementById('spinWheel');
+      const rewards = [1, 2, 5, 10, 15, 25];
+      const randomReward = rewards[Math.floor(Math.random() * rewards.length)];
+      const randomRotation = 720 + Math.floor(Math.random() * 360);
+      
+      wheel.style.transform = `rotate(${randomRotation}deg)`;
+      wheel.style.pointerEvents = 'none';
+      
+      setTimeout(() => {
+        appData.balance += randomReward;
+        appData.totalEarned += randomReward;
+        appData.lastSpinTime = now;
+        
+        addTransaction('Lucky Spin Reward', randomReward, 'earned');
+        
+        saveData();
+        updateUI();
+        updateSpinTimer();
+        
+        wheel.style.pointerEvents = 'auto';
+        showToast(`🎰 Lucky spin! You won ₹${randomReward}!`, 'success');
+      }, 3000);
+    }
+
+    // Update Spin Timer
+    function updateSpinTimer() {
+      const now = Date.now();
+      const hourInMs = 60 * 60 * 1000;
+      const timeLeft = hourInMs - (now - appData.lastSpinTime);
+      const timerElement = document.getElementById('spinTimer');
+      
+      if (timeLeft <= 0) {
+        timerElement.textContent = 'Available now!';
+        timerElement.style.color = '#10b981';
+      } else {
+        const minutes = Math.ceil(timeLeft / (60 * 1000));
+        timerElement.textContent = `Available in ${minutes} minutes`;
+        timerElement.style.color = '#6b7280';
+      }
+    }
+
+    // Generate Referral Code
+    function generateReferralCode() {
+      return 'EARN' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    }
+
+    // Copy Referral Code
+    function copyReferralCode() {
+      navigator.clipboard.writeText(appData.referralCode).then(() => {
+        showToast('Referral code copied!', 'success');
+      });
+    }
+
+    // Share Via Platform
+    function shareVia(platform) {
+      const message = `🚀 Join Earnify and start earning money by completing simple tasks! Use my referral code: ${appData.referralCode} and get bonus rewards! Download now: https://earnify.app`;
+      
+      switch(platform) {
+        case 'whatsapp':
+          window.open(`https://wa.me/?text=${encodeURIComponent(message)}`);
+          break;
+        case 'telegram':
+          window.open(`https://t.me/share/url?url=https://earnify.app&text=${encodeURIComponent(message)}`);
+          break;
+        case 'instagram':
+          showToast('Copy the message and share on Instagram!', 'success');
+          copyReferralCode();
+          break;
+        case 'copy':
+          navigator.clipboard.writeText(message);
+          showToast('Share message copied!', 'success');
+          break;
+      }
+    }
+
+    // Apply Referral Code
+    function applyReferralCode() {
+      const code = document.getElementById('enterReferralCode').value.trim().toUpperCase();
+      
+      if (!code) {
+        showToast('Please enter a referral code!', 'error');
+        return;
+      }
+      
+      if (code === appData.referralCode) {
+        showToast('You cannot use your own referral code!', 'error');
+        return;
+      }
+      
+      if (localStorage.getItem('referralUsed')) {
+        showToast('You have already used a referral code!', 'warning');
+        return;
+      }
+      
+      // Apply referral bonus
+      const bonusAmount = 50;
+      appData.balance += bonusAmount;
+      appData.totalEarned += bonusAmount;
+      
+      addTransaction('Referral Bonus', bonusAmount, 'earned');
+      localStorage.setItem('referralUsed', 'true');
+      
+      document.getElementById('enterReferralCode').value = '';
+      
+      saveData();
+      updateUI();
+      
+      showToast(`🎉 Referral code applied! You received ₹${bonusAmount} bonus!`, 'success');
+    }
+
+    // Update Profile
+    function updateProfile() {
+      const name = document.getElementById('userName').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+      const phone = document.getElementById('userPhone').value.trim();
+      
+      if (!name || !email || !phone) {
+        showToast('Please fill all profile fields!', 'error');
+        return;
+      }
+      
+      appData.profile = { name, email, phone };
+      saveData();
+      
+      showToast('Profile updated successfully!', 'success');
+    }
+
+    // Load Profile
+    function loadProfile() {
+      if (appData.profile.name) {
+        document.getElementById('userName').value = appData.profile.name;
+        document.getElementById('userEmail').value = appData.profile.email;
+        document.getElementById('userPhone').value = appData.profile.phone;
+      }
+    }
+
+    // Check Achievements
+    function checkAchievements() {
+      const achievements = [
+        {
+          id: 'first_task',
+          condition: appData.tasksCompleted >= 1,
+          reward: 10
+        },
+        {
+          id: 'big_earner',
+          condition: appData.totalEarned >= 100,
+          reward: 25
+        },
+        {
+          id: 'social_butterfly',
+          condition: appData.tasksCompleted >= 10,
+          reward: 50
+        },
+        {
+          id: 'streak_master',
+          condition: appData.currentStreak >= 7,
+          reward: 100
+        }
+      ];
+      
+      achievements.forEach(achievement => {
+        if (achievement.condition && !appData.achievements.includes(achievement.id)) {
+          unlockAchievement(achievement.id, achievement.reward);
+        }
+      });
+    }
+
+    // Unlock Achievement
+    function unlockAchievement(achievementId, reward) {
+      appData.achievements.push(achievementId);
+      appData.balance += reward;
+      appData.totalEarned += reward;
+      
+      const achievementElement = document.getElementById(`achievement_${achievementId}`);
+      if (achievementElement) {
+        achievementElement.classList.remove('locked');
+        achievementElement.classList.add('unlocked');
+      }
+      
+      addTransaction(`Achievement: ${achievementId.replace('_', ' ')}`, reward, 'earned');
+      
+      saveData();
+      updateUI();
+      
+      showToast(`🏆 Achievement unlocked! +₹${reward}`, 'success');
+    }
+
+    // Reset App
+    function resetApp() {
+      if (confirm('Are you sure you want to reset all data? This action cannot be undone.')) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
+
+    // Show Toast Notification
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${type} show`;
+      
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Add CSS for toggle switches
+    const style = document.createElement('style');
+    style.textContent = `
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background-color: #4f46e5;
+      }
+
+      input:checked + .slider:before {
+        transform: translateX(26px);
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
